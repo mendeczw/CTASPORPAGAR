@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Control de Cuentas</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ============ TOAST ============ -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- ============ ENCABEZADO ============ -->
+    <header class="app-header">
+      <div class="app-header__brand">
+        <span class="app-header__mark" aria-hidden="true">₡</span>
+        <div>
+          <p class="app-header__title">Control de Cuentas</p>
+          <p class="app-header__subtitle" id="last-sync">Cargando datos…</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="btn btn--ghost btn--icon-only"
+        id="btn-refresh"
+        aria-label="Actualizar datos"
+      >
+        <svg
+          class="icon-refresh"
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 4v5h5M20 20v-5h-5M4.6 15a8 8 0 0 0 14.2 2.4M19.4 9A8 8 0 0 0 5.2 6.6"
+            stroke="currentColor"
+            stroke-width="1.8"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+    </header>
+
+    <main class="app-shell">
+      <!-- ============ NAVEGACIÓN POR PESTAÑAS ============ -->
+      <nav class="tabs" role="tablist" aria-label="Secciones">
+        <button
+          class="tab"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-dashboard"
+          id="tab-dashboard"
+          data-tab="dashboard"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path
+              d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6V11h-6v9Zm0-16v5h6V4h-6Z"
+              stroke="currentColor"
+              stroke-width="1.6"
+              fill="none"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Dashboard
+        </button>
+        <button
+          class="tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-cuentas"
+          id="tab-cuentas"
+          data-tab="cuentas"
+        >
+          Cuentas
+        </button>
+        <button
+          class="tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-pagos"
+          id="tab-pagos"
+          data-tab="pagos"
+        >
+          Abonos
+        </button>
+        <button
+          class="tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-proveedores"
+          id="tab-proveedores"
+          data-tab="proveedores"
+        >
+          Proveedores
+        </button>
+      </nav>
+
+      <!-- ============ PANEL: DASHBOARD ============ -->
+      <section
+        class="panel-tab"
+        id="panel-dashboard"
+        role="tabpanel"
+        aria-labelledby="tab-dashboard"
+      >
+        <p class="dashboard-greeting" id="dashboard-greeting">Hola</p>
+
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-card--accent">
+            <span class="kpi-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <path
+                  d="M4 7h16M4 12h16M4 17h10"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  fill="none"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            <p class="kpi-card__label">Total comprado</p>
+            <p class="kpi-card__value" id="kpi-monto">—</p>
+          </div>
+          <div class="kpi-card kpi-card--success">
+            <span class="kpi-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <path
+                  d="M5 12.5 9.5 17 19 7"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  fill="none"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <p class="kpi-card__label">Total abonado</p>
+            <p class="kpi-card__value" id="kpi-abono">—</p>
+          </div>
+          <div class="kpi-card kpi-card--danger">
+            <span class="kpi-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="9"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  fill="none"
+                />
+                <path
+                  d="M12 8v5M12 16h.01"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            <p class="kpi-card__label">Saldo pendiente</p>
+            <p class="kpi-card__value" id="kpi-saldo">—</p>
+          </div>
+          <div class="kpi-card kpi-card--neutral">
+            <span class="kpi-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <path
+                  d="M4 7h16v12H4V7Zm0 0 8 6 8-6"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  fill="none"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <p class="kpi-card__label">Cuentas registradas</p>
+            <p class="kpi-card__value" id="kpi-cuentas">—</p>
+          </div>
+        </div>
+
+        <div class="rate-row">
+          <div class="rate-bar">
+            <div class="rate-bar__fill" id="rate-fill" style="width: 0%"></div>
+          </div>
+          <p class="rate-row__label" id="rate-label">0% cobrado</p>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="dash-card dash-card--estado">
+            <h3>Estado de las cuentas</h3>
+            <div class="dash-card__chart">
+              <canvas
+                id="chart-estado"
+                role="img"
+                aria-label="Distribución de cuentas por estado"
+              ></canvas>
+            </div>
+            <ul class="legend-list" id="legend-estado"></ul>
+            <p class="dash-card__empty" id="empty-chart-estado" hidden>
+              Aún no hay cuentas registradas.
+            </p>
+          </div>
+
+          <div class="dash-card dash-card--proveedores">
+            <h3>Mayor saldo por proveedor</h3>
+            <div class="dash-card__chart">
+              <canvas
+                id="chart-proveedores"
+                role="img"
+                aria-label="Top proveedores por saldo pendiente"
+              ></canvas>
+            </div>
+            <p class="dash-card__empty" id="empty-chart-proveedores" hidden>
+              No hay saldos pendientes por mostrar.
+            </p>
+          </div>
+
+          <div class="dash-card dash-card--wide">
+            <h3>Abonos por mes</h3>
+            <div class="dash-card__chart dash-card__chart--wide">
+              <canvas
+                id="chart-abonos-mes"
+                role="img"
+                aria-label="Total de abonos por mes"
+              ></canvas>
+            </div>
+            <p class="dash-card__empty" id="empty-chart-abonos" hidden>
+              Aún no hay abonos registrados.
+            </p>
+          </div>
+
+          <div class="dash-card dash-card--deudas">
+            <h3>Mayores deudas</h3>
+            <ul class="rank-list" id="top-deudas"></ul>
+            <p class="dash-card__empty" id="empty-deudas" hidden>
+              No hay cuentas con saldo pendiente. 🎉
+            </p>
+          </div>
+
+          <div class="dash-card dash-card--actividad">
+            <h3>Actividad reciente</h3>
+            <ul class="activity-list" id="actividad-reciente"></ul>
+            <p class="dash-card__empty" id="empty-actividad" hidden>
+              Aún no hay abonos registrados.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PANEL: CUENTAS ============ -->
+      <section
+        class="panel-tab"
+        id="panel-cuentas"
+        role="tabpanel"
+        aria-labelledby="tab-cuentas"
+        hidden
+      >
+        <div class="toolbar">
+          <button type="button" class="btn btn--primary" id="btn-new-cuenta">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <path
+                d="M12 5v14M5 12h14"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+            Nueva cuenta
+          </button>
+          <input
+            type="search"
+            class="search-input"
+            id="search-cuentas"
+            placeholder="Buscar por proveedor, artículo o persona…"
+          />
+          <label class="chip-toggle">
+            <input type="checkbox" id="filter-pendientes" />
+            <span>Solo con saldo pendiente</span>
+          </label>
+        </div>
+
+        <div class="list-area" id="list-cuentas">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Proveedor</th>
+                  <th>Artículo</th>
+                  <th>Persona</th>
+                  <th>Monto</th>
+                  <th>Saldo</th>
+                  <th>Fecha</th>
+                  <th class="data-table__actions-col"></th>
+                </tr>
+              </thead>
+              <tbody id="tbody-cuentas"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="empty-cuentas" hidden>
+            <p class="empty-state__title">No hay cuentas registradas</p>
+            <p class="empty-state__hint">
+              Agrega una nueva compra a crédito con el botón de arriba.
+            </p>
+          </div>
+          <div class="loading-state" id="loading-cuentas">
+            <span class="spinner" aria-hidden="true"></span> Cargando cuentas…
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PANEL: PAGOS / ABONOS ============ -->
+      <section
+        class="panel-tab"
+        id="panel-pagos"
+        role="tabpanel"
+        aria-labelledby="tab-pagos"
+        hidden
+      >
+        <div class="toolbar">
+          <button type="button" class="btn btn--primary" id="btn-new-pago">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <path
+                d="M12 5v14M5 12h14"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+            Registrar abono
+          </button>
+          <input
+            type="search"
+            class="search-input"
+            id="search-pagos"
+            placeholder="Buscar por proveedor, artículo o nota…"
+          />
+        </div>
+
+        <div class="list-area" id="list-pagos">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Proveedor</th>
+                  <th>Artículo</th>
+                  <th>Persona</th>
+                  <th>Abono</th>
+                  <th>Fecha</th>
+                  <th>Nota</th>
+                  <th class="data-table__actions-col"></th>
+                </tr>
+              </thead>
+              <tbody id="tbody-pagos"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="empty-pagos" hidden>
+            <p class="empty-state__title">No hay abonos registrados</p>
+            <p class="empty-state__hint">
+              Registra un pago contra una cuenta existente.
+            </p>
+          </div>
+          <div class="loading-state" id="loading-pagos">
+            <span class="spinner" aria-hidden="true"></span> Cargando abonos…
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PANEL: PROVEEDORES ============ -->
+      <section
+        class="panel-tab"
+        id="panel-proveedores"
+        role="tabpanel"
+        aria-labelledby="tab-proveedores"
+        hidden
+      >
+        <div class="toolbar">
+          <button type="button" class="btn btn--primary" id="btn-new-proveedor">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <path
+                d="M12 5v14M5 12h14"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+            Nuevo proveedor
+          </button>
+          <input
+            type="search"
+            class="search-input"
+            id="search-proveedores"
+            placeholder="Buscar por nombre o contacto…"
+          />
+        </div>
+
+        <div class="list-area" id="list-proveedores">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Proveedor</th>
+                  <th>Contacto</th>
+                  <th>Estado</th>
+                  <th class="data-table__actions-col"></th>
+                </tr>
+              </thead>
+              <tbody id="tbody-proveedores"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="empty-proveedores" hidden>
+            <p class="empty-state__title">No hay proveedores</p>
+            <p class="empty-state__hint">
+              Agrega tu primer proveedor para empezar a registrar cuentas.
+            </p>
+          </div>
+          <div class="loading-state" id="loading-proveedores">
+            <span class="spinner" aria-hidden="true"></span> Cargando
+            proveedores…
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>
+        Conectado a Google Sheets vía Apps Script · Desarrollado por William
+        Méndez.
+      </p>
+    </footer>
+
+    <!-- ============ DIALOG: PROVEEDOR ============ -->
+    <dialog class="dialog" id="dlg-proveedor">
+      <form class="dialog__panel" id="form-proveedor" novalidate>
+        <header class="dialog__header">
+          <h2 id="dlg-proveedor-title">Nuevo proveedor</h2>
+          <button
+            type="button"
+            class="dialog__close"
+            data-close
+            aria-label="Cerrar"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path
+                d="M6 6l12 12M18 6 6 18"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </header>
+        <div class="dialog__body">
+          <input type="hidden" id="proveedor-id" />
+          <div class="field">
+            <label for="proveedor-nombre">Proveedor</label>
+            <input type="text" id="proveedor-nombre" required maxlength="80" />
+            <p class="field__error" data-error-for="proveedor-nombre" hidden>
+              Escribe el nombre del proveedor.
+            </p>
+          </div>
+          <div class="field">
+            <label for="proveedor-contacto">Contacto</label>
+            <input
+              type="text"
+              id="proveedor-contacto"
+              placeholder="Teléfono, WhatsApp, etc. (opcional)"
+            />
+          </div>
+          <div class="field">
+            <label for="proveedor-estado">Estado</label>
+            <select id="proveedor-estado">
+              <option value="ACTIVO">Activo</option>
+              <option value="INACTIVO">Inactivo</option>
+            </select>
+          </div>
+        </div>
+        <footer class="dialog__footer">
+          <button type="button" class="btn btn--ghost" data-close>
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="btn btn--primary"
+            id="btn-save-proveedor"
+          >
+            Guardar
+          </button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- ============ DIALOG: CUENTA ============ -->
+    <dialog class="dialog" id="dlg-cuenta">
+      <form class="dialog__panel dialog__panel--lg" id="form-cuenta" novalidate>
+        <header class="dialog__header">
+          <h2 id="dlg-cuenta-title">Nueva cuenta</h2>
+          <button
+            type="button"
+            class="dialog__close"
+            data-close
+            aria-label="Cerrar"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path
+                d="M6 6l12 12M18 6 6 18"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </header>
+        <div class="dialog__body">
+          <input type="hidden" id="cuenta-id" />
+          <div class="form-grid">
+            <div class="field field--full">
+              <label for="cuenta-proveedor">Proveedor</label>
+              <select id="cuenta-proveedor" required></select>
+              <p class="field__error" data-error-for="cuenta-proveedor" hidden>
+                Selecciona un proveedor.
+              </p>
+            </div>
+            <div class="field field--full">
+              <label for="cuenta-contacto">Contacto</label>
+              <input
+                type="text"
+                id="cuenta-contacto"
+                readonly
+                placeholder="Se completa al elegir proveedor"
+              />
+            </div>
+            <div class="field field--full">
+              <label for="cuenta-articulo">Artículo</label>
+              <input
+                type="text"
+                id="cuenta-articulo"
+                required
+                maxlength="120"
+              />
+              <p class="field__error" data-error-for="cuenta-articulo" hidden>
+                Describe el artículo comprado.
+              </p>
+            </div>
+            <div class="field">
+              <label for="cuenta-monto">Monto</label>
+              <div class="input-prefixed">
+                <span aria-hidden="true">₡</span>
+                <input
+                  type="number"
+                  id="cuenta-monto"
+                  min="0.01"
+                  step="0.01"
+                  inputmode="decimal"
+                  required
+                />
+              </div>
+              <p class="field__error" data-error-for="cuenta-monto" hidden>
+                Ingresa un monto mayor a cero.
+              </p>
+            </div>
+            <div class="field">
+              <label for="cuenta-fecha">Fecha de compra</label>
+              <input type="date" id="cuenta-fecha" required />
+            </div>
+            <div class="field">
+              <label for="cuenta-persona-tipo">¿Para quién?</label>
+              <select id="cuenta-persona-tipo">
+                <option value="MIA">Mía</option>
+                <option value="OTRA">De otra persona</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cuenta-persona-nombre">Nombre de la persona</label>
+              <input
+                type="text"
+                id="cuenta-persona-nombre"
+                placeholder="Ej. Carlos"
+                disabled
+              />
+            </div>
+          </div>
+          <p class="dialog__note">
+            El saldo se controla con los abonos. Al crear la cuenta, el saldo
+            inicial es igual al monto.
+          </p>
+        </div>
+        <footer class="dialog__footer">
+          <button type="button" class="btn btn--ghost" data-close>
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn--primary" id="btn-save-cuenta">
+            Guardar
+          </button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- ============ DIALOG: PAGO / ABONO ============ -->
+    <dialog class="dialog" id="dlg-pago">
+      <form class="dialog__panel" id="form-pago" novalidate>
+        <header class="dialog__header">
+          <h2 id="dlg-pago-title">Registrar abono</h2>
+          <button
+            type="button"
+            class="dialog__close"
+            data-close
+            aria-label="Cerrar"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path
+                d="M6 6l12 12M18 6 6 18"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </header>
+        <div class="dialog__body">
+          <input type="hidden" id="pago-id" />
+          <div class="field">
+            <label for="pago-cuenta">Cuenta</label>
+            <select id="pago-cuenta" required></select>
+            <p class="field__error" data-error-for="pago-cuenta" hidden>
+              Selecciona la cuenta a abonar.
+            </p>
+          </div>
+          <div class="field">
+            <label for="pago-abono">Abono</label>
+            <div class="input-prefixed">
+              <span aria-hidden="true">₡</span>
+              <input
+                type="number"
+                id="pago-abono"
+                min="0.01"
+                step="0.01"
+                inputmode="decimal"
+                required
+              />
+            </div>
+            <p class="field__error" data-error-for="pago-abono" hidden>
+              Ingresa un monto mayor a cero.
+            </p>
+          </div>
+          <div class="field">
+            <label for="pago-nota">Nota</label>
+            <input
+              type="text"
+              id="pago-nota"
+              placeholder="Opcional"
+              maxlength="140"
+            />
+          </div>
+          <p class="dialog__note">
+            La fecha del abono se guarda automáticamente en Google Sheets.
+          </p>
+        </div>
+        <footer class="dialog__footer">
+          <button type="button" class="btn btn--ghost" data-close>
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn--primary" id="btn-save-pago">
+            Guardar abono
+          </button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- ============ DIALOG: CONFIRMACIÓN (eliminar) ============ -->
+    <dialog class="dialog" id="dlg-confirm">
+      <div class="dialog__panel dialog__panel--sm">
+        <header class="dialog__header">
+          <h2 id="confirm-title">Confirmar</h2>
+          <button
+            type="button"
+            class="dialog__close"
+            data-close
+            aria-label="Cerrar"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path
+                d="M6 6l12 12M18 6 6 18"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </header>
+        <div class="dialog__body">
+          <p id="confirm-message">¿Confirmas esta acción?</p>
+        </div>
+        <footer class="dialog__footer">
+          <button type="button" class="btn btn--ghost" data-close>
+            Cancelar
+          </button>
+          <button type="button" class="btn btn--danger" id="btn-confirm-accept">
+            Eliminar
+          </button>
+        </footer>
+      </div>
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
